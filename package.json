@@ -1,0 +1,14 @@
+{
+  "name": "zeronet",
+  "version": "1.0.0",
+  "description": "ZeroNet - Carbon Credit Trading Platform",
+  "scripts": {
+    "server": "cd server && node server.js",
+    "client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install && cd ../blockchain && npm install"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

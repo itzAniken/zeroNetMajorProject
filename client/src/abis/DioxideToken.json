@@ -1,0 +1,18 @@
+[
+  "function name() view returns (string)",
+  "function symbol() view returns (string)",
+  "function decimals() view returns (uint8)",
+  "function totalSupply() view returns (uint256)",
+  "function balanceOf(address) view returns (uint256)",
+  "function allowance(address,address) view returns (uint256)",
+  "function approve(address,uint256) returns (bool)",
+  "function transfer(address,uint256) returns (bool)",
+  "function transferFrom(address,address,uint256) returns (bool)",
+  "function mint(address,uint256,string)",
+  "function burn(uint256)",
+  "function certificateNFT() view returns (address)",
+  "event TokensMinted(address indexed to, uint256 amount, string reason)",
+  "event TokensBurned(address indexed from, uint256 amount)",
+  "event Transfer(address indexed from, address indexed to, uint256 value)",
+  "event Approval(address indexed owner, address indexed spender, uint256 value)"
+]

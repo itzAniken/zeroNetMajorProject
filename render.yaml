@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: zeronet-server
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEPLOYER_PRIVATE_KEY
+        sync: false
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: DIOXIDE_TOKEN_ADDRESS
+        sync: false
+      - key: MARKETPLACE_ADDRESS
+        sync: false
+      - key: CARBON_CERTIFICATE_NFT_ADDRESS
+        sync: false

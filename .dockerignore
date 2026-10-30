@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+yarn-error.log
+.git
+.gitignore
+.env
+.DS_Store
+dist
+build
+cache
+artifacts
+uploads/*
+!uploads/.gitkeep

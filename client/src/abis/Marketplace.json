@@ -1,0 +1,12 @@
+[
+  "function dioxideToken() view returns (address)",
+  "function nextListingId() view returns (uint256)",
+  "function listings(uint256) view returns (uint256 id, address seller, uint256 amount, uint256 pricePerToken, bool active)",
+  "function listTokens(uint256 amount, uint256 pricePerToken)",
+  "function buyTokens(uint256 listingId) payable",
+  "function cancelListing(uint256 listingId)",
+  "function getActiveListings() view returns (uint256[] ids, address[] sellers, uint256[] amounts, uint256[] prices)",
+  "event TokensListed(uint256 indexed listingId, address indexed seller, uint256 amount, uint256 pricePerToken)",
+  "event TokensSold(uint256 indexed listingId, address indexed buyer, address indexed seller, uint256 amount, uint256 totalPrice)",
+  "event ListingCancelled(uint256 indexed listingId)"
+]

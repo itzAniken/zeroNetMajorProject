@@ -1,0 +1,8 @@
+node_modules/
+.env
+dist/
+build/
+blockchain/artifacts/
+blockchain/cache/
+blockchain/typechain-types/
+server/uploads/

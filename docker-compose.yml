@@ -1,0 +1,82 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: zeronet-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - zeronet-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: zeronet-server
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://mongodb:27017/zeronet
+      - PORT=5000
+      - JWT_SECRET=${JWT_SECRET:-zeronet_jwt_super_secret_key_12345}
+      - DEPLOYER_PRIVATE_KEY=${DEPLOYER_PRIVATE_KEY:-}
+      - SEPOLIA_RPC_URL=${SEPOLIA_RPC_URL:-}
+      - DIOXIDE_TOKEN_ADDRESS=${DIOXIDE_TOKEN_ADDRESS:-0x5FbDB2315678afecb367f032d93F642f64180aa3}
+      - MARKETPLACE_ADDRESS=${MARKETPLACE_ADDRESS:-0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512}
+      - CARBON_CERTIFICATE_NFT_ADDRESS=${CARBON_CERTIFICATE_NFT_ADDRESS:-0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0}
+    volumes:
+      - server-uploads:/app/uploads
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - zeronet-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: zeronet-client
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+      - "80:80"
+    depends_on:
+      - server
+    networks:
+      - zeronet-network
+
+  blockchain:
+    build:
+      context: ./blockchain
+      dockerfile: Dockerfile
+    container_name: zeronet-blockchain
+    restart: unless-stopped
+    ports:
+      - "8545:8545"
+    networks:
+      - zeronet-network
+
+volumes:
+  mongo-data:
+  server-uploads:
+
+networks:
+  zeronet-network:
+    driver: bridge
