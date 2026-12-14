@@ -12,7 +12,10 @@
  *    price, using partial fills where needed.
  * 3. Double-spend / double-anchor attempts, which must all revert.
  *
- * Results are written to benchmarks/results-<network>.json.
+ * Results are written to benchmarks/results-<network>.json, and every
+ * transaction (operation, hash, block, gas used, gas price, confirmation
+ * time) to benchmarks/tx-log-<network>.csv so each number can be checked
+ * on a block explorer.
  */
 const hre = require("hardhat");
 const fs = require("fs");
@@ -45,21 +48,49 @@ function stats(values) {
   return { n: v.length, mean: Math.round(mean), sd: Math.round(sd), min: v[0], median, max: v[v.length - 1] };
 }
 
-async function send(txPromise) {
+const txLog = [];
+let phase = "setup";
+
+async function send(txPromise, op = "other") {
   const t0 = Date.now();
   const tx = await txPromise;
   const receipt = await tx.wait();
-  return { gas: Number(receipt.gasUsed), ms: Date.now() - t0 };
+  const ms = Date.now() - t0;
+  txLog.push({
+    phase,
+    op,
+    hash: receipt.hash,
+    block: receipt.blockNumber,
+    from: receipt.from,
+    gasUsed: Number(receipt.gasUsed),
+    gasPriceWei: (receipt.gasPrice ?? receipt.effectiveGasPrice ?? 0n).toString(),
+    confirmMs: ms,
+  });
+  if (txLog.length % 25 === 0) console.log(`  ... ${txLog.length} transactions confirmed (${phase})`);
+  return { gas: Number(receipt.gasUsed), ms };
 }
 
-async function reverts(txPromise) {
+const attemptLog = [];
+async function reverts(txPromise, kind) {
   try {
     const tx = await txPromise;
-    await tx.wait();
+    const receipt = await tx.wait();
+    attemptLog.push({ kind, rejected: false, hash: receipt.hash });
     return false;
-  } catch {
+  } catch (e) {
+    // On live networks the node refuses the transaction at gas estimation,
+    // so a rejected attempt has a revert reason but no transaction hash.
+    const reason = e.reason || e.shortMessage || e.message || "reverted";
+    attemptLog.push({ kind, rejected: true, reason: String(reason).slice(0, 200) });
     return true;
   }
+}
+
+async function deploy(name, args = []) {
+  const c = await (await ethers.getContractFactory(name)).deploy(...args);
+  const receipt = await c.deploymentTransaction().wait();
+  txLog.push({ phase: "deploy", op: `deploy ${name}`, hash: receipt.hash, block: receipt.blockNumber, from: receipt.from, gasUsed: Number(receipt.gasUsed), gasPriceWei: (receipt.gasPrice ?? 0n).toString(), confirmMs: "" });
+  return c;
 }
 
 async function getAccounts(needed) {
@@ -84,18 +115,24 @@ async function main() {
   const rand = rng(SEED);
   console.log(`Network: ${network}  runs=${RUNS}  orders=${ORDERS}  seed=${SEED}`);
 
+  const startBalance = await ethers.provider.getBalance(deployer.address);
+
   // Deploy a fresh set of contracts
-  const token = await (await ethers.getContractFactory("DioxideToken")).deploy();
-  await token.waitForDeployment();
-  const market = await (await ethers.getContractFactory("Marketplace")).deploy(await token.getAddress(), deployer.address);
-  await market.waitForDeployment();
-  const nft = await (await ethers.getContractFactory("CarbonCertificateNFT")).deploy();
-  await nft.waitForDeployment();
-  const audit = await (await ethers.getContractFactory("AuditRegistry")).deploy();
-  await audit.waitForDeployment();
-  await (await token.setCertificateNFT(await nft.getAddress())).wait();
-  await (await nft.setDioxideToken(await token.getAddress())).wait();
+  phase = "deploy";
+  const token = await deploy("DioxideToken");
+  const market = await deploy("Marketplace", [await token.getAddress(), deployer.address]);
+  const nft = await deploy("CarbonCertificateNFT");
+  const audit = await deploy("AuditRegistry");
+  await send(token.setCertificateNFT(await nft.getAddress()), "setCertificateNFT");
+  await send(nft.setDioxideToken(await token.getAddress()), "setDioxideToken");
   const marketAddr = await market.getAddress();
+  const contracts = {
+    DioxideToken: await token.getAddress(),
+    Marketplace: marketAddr,
+    CarbonCertificateNFT: await nft.getAddress(),
+    AuditRegistry: await audit.getAddress(),
+  };
+  console.log("Contracts:", contracts);
 
   const ONE = ethers.parseEther("1");
   const PRICE = ethers.parseEther("0.0001"); // ETH per DIO
@@ -105,34 +142,36 @@ async function main() {
   const gas = { anchorAudit: [], mint: [], listTokens: [], "buyTokens (full fill)": [], "buyTokens (partial fill)": [], cancelListing: [], "burn (retire + certificate NFT)": [] };
   const anchorMs = [];
 
-  await (await token.mint(seller.address, ethers.parseEther("100000"), "bench")).wait();
-  await (await token.connect(seller).approve(marketAddr, ethers.MaxUint256)).wait();
+  phase = "gas";
+  await send(token.mint(seller.address, ethers.parseEther("100000"), "bench"), "setup mint");
+  await send(token.connect(seller).approve(marketAddr, ethers.MaxUint256), "setup approve");
 
   for (let i = 0; i < RUNS; i++) {
     const companyId = ethers.id(`bench-company-${i}`);
     const reportHash = ethers.sha256(ethers.toUtf8Bytes(`audit-report-${i}`));
-    const a = await send(audit.anchorAudit(companyId, 202601 + (i % 12), reportHash, 250000 + i));
+    const a = await send(audit.anchorAudit(companyId, 202601 + (i % 12), reportHash, 250000 + i), "anchorAudit");
     gas.anchorAudit.push(a.gas);
     anchorMs.push(a.ms);
 
-    gas.mint.push((await send(token.mint(buyer.address, ethers.parseEther("10"), `bench-${i}`))).gas);
+    gas.mint.push((await send(token.mint(buyer.address, ethers.parseEther("10"), `bench-${i}`), "mint")).gas);
 
     let id = await market.nextListingId();
-    gas.listTokens.push((await send(market.connect(seller).listTokens(10n * ONE, PRICE))).gas);
-    gas["buyTokens (full fill)"].push((await send(market.connect(buyer).buyTokens(id, 10n * ONE, { value: PRICE * 10n }))).gas);
+    gas.listTokens.push((await send(market.connect(seller).listTokens(10n * ONE, PRICE), "listTokens")).gas);
+    gas["buyTokens (full fill)"].push((await send(market.connect(buyer).buyTokens(id, 10n * ONE, { value: PRICE * 10n }), "buyTokens (full fill)")).gas);
 
     id = await market.nextListingId();
-    await send(market.connect(seller).listTokens(10n * ONE, PRICE));
-    gas["buyTokens (partial fill)"].push((await send(market.connect(buyer).buyTokens(id, 4n * ONE, { value: PRICE * 4n }))).gas);
-    gas.cancelListing.push((await send(market.connect(seller).cancelListing(id))).gas);
+    await send(market.connect(seller).listTokens(10n * ONE, PRICE), "listTokens (for partial)");
+    gas["buyTokens (partial fill)"].push((await send(market.connect(buyer).buyTokens(id, 4n * ONE, { value: PRICE * 4n }), "buyTokens (partial fill)")).gas);
+    gas.cancelListing.push((await send(market.connect(seller).cancelListing(id), "cancelListing")).gas);
 
-    gas["burn (retire + certificate NFT)"].push((await send(token.connect(buyer).burn(ONE))).gas);
+    gas["burn (retire + certificate NFT)"].push((await send(token.connect(buyer).burn(ONE), "burn")).gas);
   }
 
   // ---------- 2. Marketplace workload ----------
+  phase = "workload";
   for (const t of traders) {
-    await (await token.mint(t.address, ethers.parseEther("10000"), "workload")).wait();
-    await (await token.connect(t).approve(marketAddr, ethers.MaxUint256)).wait();
+    await send(token.mint(t.address, ethers.parseEther("10000"), "workload"), "setup mint");
+    await send(token.connect(t).approve(marketAddr, ethers.MaxUint256), "setup approve");
   }
   const book = []; // local mirror: { id, seller, remaining, price }
   const result = { orders: ORDERS, sells: 0, buys: 0, buysFull: 0, buysPartial: 0, buysUnfilled: 0, fills: 0, fillMs: [], simulatedSeconds: 0 };
@@ -145,7 +184,7 @@ async function main() {
     const price = (PRICE * BigInt(Math.round((0.8 + 0.4 * rand()) * 1000))) / 1000n;
     if (rand() < 0.5) {
       const id = await market.nextListingId();
-      await send(market.connect(trader).listTokens(qty, price));
+      await send(market.connect(trader).listTokens(qty, price), `order ${i + 1} sell`);
       book.push({ id, seller: trader.address, remaining: qty, price });
       result.sells++;
     } else {
@@ -157,7 +196,7 @@ async function main() {
       for (const l of eligible) {
         if (need === 0n) break;
         const take = need < l.remaining ? need : l.remaining;
-        const r = await send(market.connect(trader).buyTokens(l.id, take, { value: (take * l.price) / ONE }));
+        const r = await send(market.connect(trader).buyTokens(l.id, take, { value: (take * l.price) / ONE }), `order ${i + 1} buy (listing ${l.id})`);
         result.fillMs.push(r.ms);
         result.fills++;
         l.remaining -= take;
@@ -171,30 +210,46 @@ async function main() {
   result.simulatedSeconds = Math.round(clock);
 
   // ---------- 3. Double-spend / double-anchor attempts ----------
+  phase = "attacks";
   const attempts = { exhaustedListing: 0, reanchorSamePeriod: 0, burnBeyondBalance: 0, overfillListing: 0 };
   const rejected = { ...attempts };
   const exhausted = book.filter((l) => l.remaining === 0n).slice(0, 3);
   for (const l of exhausted) {
     const t = traders.find((x) => x.address !== l.seller);
     attempts.exhaustedListing++;
-    if (await reverts(market.connect(t).buyTokens(l.id, ONE, { value: l.price }))) rejected.exhaustedListing++;
+    if (await reverts(market.connect(t).buyTokens(l.id, ONE, { value: l.price }), `buy from exhausted listing ${l.id}`)) rejected.exhaustedListing++;
   }
   for (let i = 0; i < 3; i++) {
     attempts.reanchorSamePeriod++;
-    if (await reverts(audit.anchorAudit(ethers.id(`bench-company-${i}`), 202601 + (i % 12), ethers.sha256(ethers.toUtf8Bytes(`dup-${i}`)), 1))) rejected.reanchorSamePeriod++;
+    if (await reverts(audit.anchorAudit(ethers.id(`bench-company-${i}`), 202601 + (i % 12), ethers.sha256(ethers.toUtf8Bytes(`dup-${i}`)), 1), `re-anchor bench-company-${i}`)) rejected.reanchorSamePeriod++;
   }
   for (let i = 0; i < 3; i++) {
     const t = traders[i % traders.length];
     const bal = await token.balanceOf(t.address);
     attempts.burnBeyondBalance++;
-    if (await reverts(token.connect(t).burn(bal + 1n))) rejected.burnBeyondBalance++;
+    if (await reverts(token.connect(t).burn(bal + 1n), `burn balance+1 from ${t.address}`)) rejected.burnBeyondBalance++;
   }
   const open = book.filter((l) => l.remaining > 0n).slice(0, 3);
   for (const l of open) {
     const t = traders.find((x) => x.address !== l.seller);
     attempts.overfillListing++;
-    if (await reverts(market.connect(t).buyTokens(l.id, l.remaining + 1n, { value: ((l.remaining + 1n) * l.price) / ONE + 1n }))) rejected.overfillListing++;
+    if (await reverts(market.connect(t).buyTokens(l.id, l.remaining + 1n, { value: ((l.remaining + 1n) * l.price) / ONE + 1n }), `overfill listing ${l.id}`)) rejected.overfillListing++;
   }
+
+  // Return leftover test ETH from throwaway wallets to the deployer
+  if (live) {
+    phase = "sweep";
+    for (const t of traders) {
+      if (!t.signingKey) continue; // only throwaway wallets created by this script
+      const bal = await ethers.provider.getBalance(t.address);
+      const fee = await ethers.provider.getFeeData();
+      const cost = 21000n * (fee.maxFeePerGas ?? fee.gasPrice) * 2n;
+      if (bal > cost) {
+        try { await send(t.sendTransaction({ to: deployer.address, value: bal - cost, gasLimit: 21000n }), "return leftover ETH"); } catch (e) { console.log("sweep failed for", t.address, e.shortMessage || e.message); }
+      }
+    }
+  }
+  const endBalance = await ethers.provider.getBalance(deployer.address);
 
   // ---------- Report ----------
   const gasStats = Object.fromEntries(Object.entries(gas).map(([k, v]) => [k, stats(v)]));
@@ -220,13 +275,22 @@ async function main() {
       fillConfirmationMs: live ? stats(result.fillMs) : null,
     },
     anchorConfirmationMs: live ? stats(anchorMs) : null,
-    rejectedAttempts: { attempts, rejected },
+    rejectedAttempts: { attempts, rejected, details: attemptLog },
+    contracts,
+    deployer: deployer.address,
+    deployerBalanceEth: { start: ethers.formatEther(startBalance), end: ethers.formatEther(endBalance) },
+    explorer: network === "sepolia" ? "https://sepolia.etherscan.io" : null,
+    transactionCount: txLog.length,
+    txLogFile: `tx-log-${network}.csv`,
   };
 
   const dir = path.join(__dirname, "..", "benchmarks");
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `results-${network}.json`);
   fs.writeFileSync(file, JSON.stringify(out, null, 2));
+  const header = "phase,op,hash,block,from,gasUsed,gasPriceWei,confirmMs";
+  const rows = txLog.map((t) => [t.phase, `"${t.op}"`, t.hash, t.block, t.from, t.gasUsed, t.gasPriceWei, t.confirmMs].join(","));
+  fs.writeFileSync(path.join(dir, `tx-log-${network}.csv`), [header, ...rows].join("\n") + "\n");
 
   console.log("\nGas used per operation:");
   console.table(Object.fromEntries(Object.entries(gasStats).map(([k, s]) => [k, { n: s.n, mean: s.mean, sd: s.sd, min: s.min, max: s.max }])));
