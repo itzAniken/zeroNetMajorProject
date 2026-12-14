@@ -1,0 +1,93 @@
+{
+  "network": "hardhat",
+  "chainId": 31337,
+  "solc": "0.8.24",
+  "evmVersion": "cancun",
+  "runs": 20,
+  "seed": 42,
+  "date": "2026-12-14T13:18:53.821Z",
+  "gas": {
+    "anchorAudit": {
+      "n": 20,
+      "mean": 94422,
+      "sd": 6,
+      "min": 94414,
+      "median": 94426,
+      "max": 94426
+    },
+    "mint": {
+      "n": 20,
+      "mean": 40037,
+      "sd": 3822,
+      "min": 39176,
+      "median": 39188,
+      "max": 56276
+    },
+    "listTokens": {
+      "n": 20,
+      "mean": 178092,
+      "sd": 626,
+      "min": 175432,
+      "median": 178232,
+      "max": 178232
+    },
+    "buyTokens (full fill)": {
+      "n": 20,
+      "mean": 69813,
+      "sd": 3,
+      "min": 69802,
+      "median": 69814,
+      "max": 69814
+    },
+    "buyTokens (partial fill)": {
+      "n": 20,
+      "mean": 81284,
+      "sd": 0,
+      "min": 81284,
+      "median": 81284,
+      "max": 81284
+    },
+    "cancelListing": {
+      "n": 20,
+      "mean": 46244,
+      "sd": 0,
+      "min": 46244,
+      "median": 46244,
+      "max": 46244
+    },
+    "burn (retire + certificate NFT)": {
+      "n": 20,
+      "mean": 561045,
+      "sd": 7632,
+      "min": 559269,
+      "median": 559400,
+      "max": 593469
+    }
+  },
+  "workload": {
+    "orders": 200,
+    "sells": 108,
+    "buys": 92,
+    "buysFullyFilled": 55,
+    "buysPartiallyFilled": 10,
+    "buysUnfilled": 27,
+    "fillTransactions": 102,
+    "simulatedArrivalWindowSeconds": 2535,
+    "fillConfirmationMs": null
+  },
+  "anchorConfirmationMs": null,
+  "rejectedAttempts": {
+    "attempts": {
+      "exhaustedListing": 3,
+      "reanchorSamePeriod": 3,
+      "burnBeyondBalance": 3,
+      "overfillListing": 3
+    },
+    "rejected": {
+      "exhaustedListing": 3,
+      "reanchorSamePeriod": 3,
+      "burnBeyondBalance": 3,
+      "overfillListing": 3
+    }
+  }
+}

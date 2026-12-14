@@ -29,6 +29,24 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    // Primary sector chosen at registration
+    sector: {
+      type: String,
+      enum: ["energy", "technology", "agriculture"],
+      default: "energy",
+    },
+    // Monthly emission allowance L (kg CO2e), set by the registry
+    monthlyAllowanceKg: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    // Outstanding deficit (kg CO2e) that must be offset before new reports
+    deficitKg: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     totalTokensEarned: {
       type: Number,
       default: 0,

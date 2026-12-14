@@ -1,6 +1,12 @@
 {
   "name": "zeronet-blockchain",
   "version": "1.0.0",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "benchmark": "hardhat run scripts/benchmark.js",
+    "benchmark:sepolia": "hardhat run scripts/benchmark.js --network sepolia"
+  },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^4.0.0",
     "hardhat": "^2.19.4"

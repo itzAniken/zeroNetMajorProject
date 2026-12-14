@@ -14,7 +14,9 @@ async function main() {
 
   // 2. Deploy Marketplace
   const Marketplace = await hre.ethers.getContractFactory("Marketplace");
-  const marketplace = await Marketplace.deploy(dioxideAddress);
+  // Royalty (10%) goes to the registry's issuing account; defaults to the deployer.
+  const royaltyRecipient = process.env.ROYALTY_RECIPIENT_ADDRESS || deployer.address;
+  const marketplace = await Marketplace.deploy(dioxideAddress, royaltyRecipient);
   await marketplace.waitForDeployment();
   const marketplaceAddress = await marketplace.getAddress();
   console.log("Marketplace deployed to:", marketplaceAddress);
@@ -26,7 +28,14 @@ async function main() {
   const certificateAddress = await certificateNFT.getAddress();
   console.log("CarbonCertificateNFT deployed to:", certificateAddress);
 
-  // 4. Link contracts together
+  // 4. Deploy AuditRegistry (on-chain audit anchoring)
+  const AuditRegistry = await hre.ethers.getContractFactory("AuditRegistry");
+  const auditRegistry = await AuditRegistry.deploy();
+  await auditRegistry.waitForDeployment();
+  const auditRegistryAddress = await auditRegistry.getAddress();
+  console.log("AuditRegistry deployed to:", auditRegistryAddress);
+
+  // 5. Link contracts together
   // Set CarbonCertificateNFT address in DioxideToken
   await dioxideToken.setCertificateNFT(certificateAddress);
   console.log("DioxideToken linked to CarbonCertificateNFT");
@@ -39,6 +48,7 @@ async function main() {
   console.log("DIOXIDE_TOKEN_ADDRESS=" + dioxideAddress);
   console.log("MARKETPLACE_ADDRESS=" + marketplaceAddress);
   console.log("CARBON_CERTIFICATE_NFT_ADDRESS=" + certificateAddress);
+  console.log("AUDIT_REGISTRY_ADDRESS=" + auditRegistryAddress);
   console.log("\nCopy the above addresses to your .env file.");
 }
 

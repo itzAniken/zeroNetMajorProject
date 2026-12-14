@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { FaLeaf, FaWallet } from "react-icons/fa";
 
 function RegisterPage() {
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "", sector: "energy" });
   const [loading, setLoading] = useState(false);
   const { login } = useContext(AuthContext);
   const { account, connectWallet } = useContext(WalletContext);
@@ -30,6 +30,7 @@ function RegisterPage() {
         email: form.email,
         password: form.password,
         walletAddress: account || "",
+        sector: form.sector,
       });
       login(data.user, data.token);
       toast.success("Account created successfully!");
@@ -73,6 +74,15 @@ function RegisterPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Confirm Password</label>
             <input type="password" value={form.confirmPassword} onChange={update("confirmPassword")} className="input-field" placeholder="••••••••" required id="register-confirm-password" />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Primary Sector</label>
+            <select value={form.sector} onChange={update("sector")} className="input-field" id="register-sector">
+              <option value="energy">Energy</option>
+              <option value="technology">Technology</option>
+              <option value="agriculture">Agriculture</option>
+            </select>
           </div>
 
           {/* Wallet Connection */}

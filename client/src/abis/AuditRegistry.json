@@ -1,0 +1,8 @@
+[
+  "function isAuditor(address) view returns (bool)",
+  "function setAuditor(address auditor, bool allowed)",
+  "function auditAnchors(bytes32 companyId, uint32 period) view returns (bytes32 reportHash, uint64 emissionKg, address auditor, uint64 anchoredAt)",
+  "function anchorAudit(bytes32 companyId, uint32 period, bytes32 reportHash, uint64 emissionKg)",
+  "function verifyReport(bytes32 companyId, uint32 period, bytes32 reportHash) view returns (bool)",
+  "event AuditAnchored(bytes32 indexed companyId, uint32 indexed period, bytes32 reportHash, uint64 emissionKg, address indexed auditor)"
+]

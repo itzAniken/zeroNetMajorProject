@@ -15,6 +15,7 @@ function MarketplacePage() {
   const [showListForm, setShowListForm] = useState(false);
   const [listForm, setListForm] = useState({ amount: "", pricePerToken: "" });
   const [actionLoading, setActionLoading] = useState(null);
+  const [buyAmounts, setBuyAmounts] = useState({});
 
   useEffect(() => {
     loadListings();
@@ -89,23 +90,36 @@ function MarketplacePage() {
   const handleBuyTokens = async (listing) => {
     if (!contracts) return toast.error("Connect wallet first");
 
+    const requested = buyAmounts[listing.id] ?? listing.amount;
+    let amount;
+    try {
+      amount = ethers.parseEther(String(requested));
+    } catch {
+      return toast.error("Enter a valid amount");
+    }
+    if (amount <= 0n || amount > listing.rawAmount) {
+      return toast.error(`Amount must be between 0 and ${listing.amount} DIO`);
+    }
+
     setActionLoading(listing.id);
     try {
-      const totalPrice = (listing.rawAmount * listing.rawPrice) / BigInt(1e18);
-      const tx = await contracts.marketplace.buyTokens(listing.id, { value: totalPrice });
+      const totalPrice = (amount * listing.rawPrice) / BigInt(1e18);
+      const tx = await contracts.marketplace.buyTokens(listing.id, amount, { value: totalPrice });
       toast.loading("Buying tokens...", { id: "buy" });
       await tx.wait();
       toast.dismiss("buy");
 
+      const ethAmount = ethers.formatEther(totalPrice);
       await api.post("/transactions", {
         type: "buy",
-        amount: parseFloat(listing.amount),
+        amount: parseFloat(ethers.formatEther(amount)),
         txHash: tx.hash,
-        ethAmount: parseFloat(listing.totalPrice),
-        description: `Bought ${listing.amount} DIO for ${listing.totalPrice} ETH`,
+        ethAmount: parseFloat(ethAmount),
+        description: `Bought ${ethers.formatEther(amount)} DIO for ${ethAmount} ETH (listing #${listing.id})`,
       });
 
       toast.success("Tokens purchased successfully!");
+      setBuyAmounts((prev) => ({ ...prev, [listing.id]: undefined }));
       loadListings();
     } catch (err) {
       toast.error(err.reason || "Failed to buy tokens");
@@ -141,7 +155,9 @@ function MarketplacePage() {
             <FaStore className="inline text-primary-500 mr-2" />
             Marketplace
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">Buy and sell DIOXIDE carbon credit tokens</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
+            Buy and sell DIOXIDE carbon credit tokens. Partial purchases are allowed; 10% of each sale goes to the registry issuer as royalty.
+          </p>
         </div>
         <button
           onClick={() => setShowListForm(!showListForm)}
@@ -261,13 +277,25 @@ function MarketplacePage() {
                     {actionLoading === listing.id ? "Cancelling..." : "Cancel"}
                   </button>
                 ) : (
-                  <button
-                    onClick={() => handleBuyTokens(listing)}
-                    disabled={actionLoading === listing.id}
-                    className="btn-primary w-full text-sm"
-                  >
-                    {actionLoading === listing.id ? "Buying..." : "Buy Tokens"}
-                  </button>
+                  <div className="flex gap-2 w-full">
+                    <input
+                      type="number"
+                      value={buyAmounts[listing.id] ?? listing.amount}
+                      onChange={(e) => setBuyAmounts((prev) => ({ ...prev, [listing.id]: e.target.value }))}
+                      className="input-field text-sm w-1/2"
+                      min="0"
+                      max={listing.amount}
+                      step="any"
+                      aria-label="Amount to buy"
+                    />
+                    <button
+                      onClick={() => handleBuyTokens(listing)}
+                      disabled={actionLoading === listing.id}
+                      className="btn-primary w-1/2 text-sm"
+                    >
+                      {actionLoading === listing.id ? "Buying..." : "Buy"}
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
