@@ -9,7 +9,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "zeronet_default_secret";
 // POST /api/auth/register
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, password, walletAddress } = req.body;
+    const { name, email, password, walletAddress, sector } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -17,7 +17,7 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ error: "Email already registered" });
     }
 
-    const user = new User({ name, email, password, walletAddress });
+    const user = new User({ name, email, password, walletAddress, sector });
     await user.save();
 
     const token = jwt.sign({ userId: user._id }, JWT_SECRET, {
@@ -32,6 +32,7 @@ router.post("/register", async (req, res) => {
         email: user.email,
         walletAddress: user.walletAddress,
         role: user.role,
+        sector: user.sector,
       },
     });
   } catch (error) {
@@ -66,6 +67,7 @@ router.post("/login", async (req, res) => {
         email: user.email,
         walletAddress: user.walletAddress,
         role: user.role,
+        sector: user.sector,
       },
     });
   } catch (error) {

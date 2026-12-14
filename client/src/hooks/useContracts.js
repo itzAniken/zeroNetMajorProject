@@ -4,6 +4,7 @@ import { CONTRACT_ADDRESSES } from "./contractAddresses";
 import DioxideTokenABI from "../abis/DioxideToken.json";
 import MarketplaceABI from "../abis/Marketplace.json";
 import CarbonCertificateNFTABI from "../abis/CarbonCertificateNFT.json";
+import AuditRegistryABI from "../abis/AuditRegistry.json";
 
 export function useContracts(signer) {
   const contracts = useMemo(() => {
@@ -28,7 +29,13 @@ export function useContracts(signer) {
         signer
       );
 
-      return { dioxideToken, marketplace, certificateNFT };
+      const auditRegistry = new ethers.Contract(
+        CONTRACT_ADDRESSES.AUDIT_REGISTRY,
+        AuditRegistryABI,
+        signer
+      );
+
+      return { dioxideToken, marketplace, certificateNFT, auditRegistry };
     } catch (err) {
       console.error("Failed to load contracts:", err);
       return null;

@@ -1,5 +1,6 @@
 const express = require("express");
 const Transaction = require("../models/Transaction");
+const User = require("../models/User");
 const { auth } = require("../middleware/auth");
 
 const router = express.Router();
@@ -41,6 +42,13 @@ router.post("/", auth, async (req, res) => {
     });
 
     await transaction.save();
+
+    // Retiring credits (1 DIO = 1 tCO2e) offsets any outstanding deficit
+    if (type === "burn" && req.user.deficitKg > 0) {
+      const remaining = Math.max(0, req.user.deficitKg - Number(amount) * 1000);
+      await User.findByIdAndUpdate(req.user._id, { deficitKg: remaining });
+    }
+
     res.status(201).json(transaction);
   } catch (error) {
     res.status(500).json({ error: error.message });
