@@ -1,0 +1,135 @@
+◇ injected env (11) from ..\.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from ..\.env // tip: ⌁ auth for agents [www.vestauth.com]
+RPC retry wrapper installed
+Network: sepolia  runs=20  orders=200  seed=42
+Contracts: {
+  DioxideToken: '0x491Aa2e13238f7c51BDa8971a22a979ed3201914',
+  Marketplace: '0x2f1928510fa087Ce0E29957a0f07aFe94448D5a6',
+  CarbonCertificateNFT: '0x80104Ab4076D62E63B3aC3333f106740A0ae143E',
+  AuditRegistry: '0x2f4a16e3c4eBd25B046c95a9eCa1b5d77dc876Bc'
+}
+  ... 25 transactions confirmed (gas)
+  ... 50 transactions confirmed (gas)
+  ... 75 transactions confirmed (gas)
+  ... 100 transactions confirmed (gas)
+  ... 125 transactions confirmed (gas)
+  ... 150 transactions confirmed (gas)
+  ... 175 transactions confirmed (workload)
+  ... 200 transactions confirmed (workload)
+  ... 225 transactions confirmed (workload)
+  ... 250 transactions confirmed (workload)
+  ... 275 transactions confirmed (workload)
+  ... 300 transactions confirmed (workload)
+  ... 325 transactions confirmed (workload)
+  ... 350 transactions confirmed (workload)
+  ... 375 transactions confirmed (workload)
+
+Gas used per operation:
+┌─────────────────────────────────┬────┬─────────┬───────┬─────────┬─────────┐
+│ (index)                         │ n  │ mean    │ sd    │ min     │ max     │
+├─────────────────────────────────┼────┼─────────┼───────┼─────────┼─────────┤
+│ anchorAudit                     │ 20 │ 352482  │ 6     │ 352474  │ 352486  │
+│ mint                            │ 20 │ 52490   │ 21894 │ 47588   │ 145508  │
+│ listTokens                      │ 20 │ 714352  │ 2236  │ 704852  │ 714852  │
+│ buyTokens (full fill)           │ 20 │ 103052  │ 2     │ 103042  │ 103052  │
+│ buyTokens (partial fill)        │ 20 │ 108684  │ 0     │ 108684  │ 108684  │
+│ cancelListing                   │ 20 │ 70564   │ 0     │ 70564   │ 70564   │
+│ burn (retire + certificate NFT) │ 20 │ 2439147 │ 43776 │ 2429289 │ 2625129 │
+└─────────────────────────────────┴────┴─────────┴───────┴─────────┴─────────┘
+Workload: {
+  orders: 200,
+  sells: 108,
+  buys: 92,
+  buysFullyFilled: 54,
+  buysPartiallyFilled: 10,
+  buysUnfilled: 28,
+  fillTransactions: 105,
+  simulatedArrivalWindowSeconds: 2535,
+  fillConfirmationMs: {
+    n: 105,
+    mean: 13826,
+    sd: 7089,
+    min: 10004,
+    median: 12177,
+    max: 72161
+  }
+}
+Rejected attempts: {
+  attempts: {
+    exhaustedListing: 3,
+    reanchorSamePeriod: 3,
+    burnBeyondBalance: 3,
+    overfillListing: 3
+  },
+  rejected: {
+    exhaustedListing: 3,
+    reanchorSamePeriod: 3,
+    burnBeyondBalance: 3,
+    overfillListing: 3
+  },
+  details: [
+    {
+      kind: 'buy from exhausted listing 42',
+      rejected: true,
+      reason: 'execution reverted: Listing not active'
+    },
+    {
+      kind: 'buy from exhausted listing 43',
+      rejected: true,
+      reason: 'execution reverted: Listing not active'
+    },
+    {
+      kind: 'buy from exhausted listing 44',
+      rejected: true,
+      reason: 'execution reverted: Listing not active'
+    },
+    {
+      kind: 're-anchor bench-company-0',
+      rejected: true,
+      reason: 'execution reverted: Period already anchored'
+    },
+    {
+      kind: 're-anchor bench-company-1',
+      rejected: true,
+      reason: 'execution reverted: Period already anchored'
+    },
+    {
+      kind: 're-anchor bench-company-2',
+      rejected: true,
+      reason: 'execution reverted: Period already anchored'
+    },
+    {
+      kind: 'burn balance+1 from 0x9458650Da5a6d755052ceA80617BDaD0E325e57F',
+      rejected: true,
+      reason: 'execution reverted'
+    },
+    {
+      kind: 'burn balance+1 from 0x4c058A141cD529d6046a7aB51E3185963dBe7Cf8',
+      rejected: true,
+      reason: 'execution reverted'
+    },
+    {
+      kind: 'burn balance+1 from 0x6F718c731d293C6e1D577B243a42c2Db9550ec5B',
+      rejected: true,
+      reason: 'execution reverted'
+    },
+    {
+      kind: 'overfill listing 40',
+      rejected: true,
+      reason: 'execution reverted: Invalid amount'
+    },
+    {
+      kind: 'overfill listing 41',
+      rejected: true,
+      reason: 'execution reverted: Invalid amount'
+    },
+    {
+      kind: 'overfill listing 48',
+      rejected: true,
+      reason: 'execution reverted: Invalid amount'
+    }
+  ]
+}
+
+Saved benchmarks\results-sepolia.json
+EXIT 0
