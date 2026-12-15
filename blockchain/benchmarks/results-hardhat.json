@@ -5,7 +5,7 @@
   "evmVersion": "cancun",
   "runs": 20,
   "seed": 42,
-  "date": "2026-12-14T13:18:53.821Z",
+  "date": "2026-12-14T17:40:43.600Z",
   "gas": {
     "anchorAudit": {
       "n": 20,
@@ -88,6 +88,82 @@
       "reanchorSamePeriod": 3,
       "burnBeyondBalance": 3,
       "overfillListing": 3
-    }
-  }
+    },
+    "details": [
+      {
+        "kind": "buy from exhausted listing 40",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Listing not active'"
+      },
+      {
+        "kind": "buy from exhausted listing 42",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Listing not active'"
+      },
+      {
+        "kind": "buy from exhausted listing 43",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Listing not active'"
+      },
+      {
+        "kind": "re-anchor bench-company-0",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Period already anchored'"
+      },
+      {
+        "kind": "re-anchor bench-company-1",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Period already anchored'"
+      },
+      {
+        "kind": "re-anchor bench-company-2",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Period already anchored'"
+      },
+      {
+        "kind": "burn balance+1 from 0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with custom error 'ERC20InsufficientBalance(\"0x70997970C51812dc3A010C7d01b50e0d17dc79C8\", 109649000000000000000000, 109649000000000000000001)'"
+      },
+      {
+        "kind": "burn balance+1 from 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with custom error 'ERC20InsufficientBalance(\"0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC\", 10381000000000000000000, 10381000000000000000001)'"
+      },
+      {
+        "kind": "burn balance+1 from 0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with custom error 'ERC20InsufficientBalance(\"0x90F79bf6EB2c4f870365E785982E1f101E93b906\", 9969000000000000000000, 9969000000000000000001)'"
+      },
+      {
+        "kind": "overfill listing 41",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Invalid amount'"
+      },
+      {
+        "kind": "overfill listing 48",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Invalid amount'"
+      },
+      {
+        "kind": "overfill listing 49",
+        "rejected": true,
+        "reason": "VM Exception while processing transaction: reverted with reason string 'Invalid amount'"
+      }
+    ]
+  },
+  "contracts": {
+    "DioxideToken": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "Marketplace": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "CarbonCertificateNFT": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "AuditRegistry": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"
+  },
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "deployerBalanceEth": {
+    "start": "10000.0",
+    "end": "9999.998189801576554267"
+  },
+  "explorer": null,
+  "transactionCount": 392,
+  "txLogFile": "tx-log-hardhat.csv"
 }

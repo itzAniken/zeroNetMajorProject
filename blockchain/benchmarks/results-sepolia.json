@@ -1,0 +1,183 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "solc": "0.8.24",
+  "evmVersion": "cancun",
+  "runs": 20,
+  "seed": 42,
+  "date": "2026-12-14T20:23:01.997Z",
+  "gas": {
+    "anchorAudit": {
+      "n": 20,
+      "mean": 352482,
+      "sd": 6,
+      "min": 352474,
+      "median": 352486,
+      "max": 352486
+    },
+    "mint": {
+      "n": 20,
+      "mean": 52490,
+      "sd": 21894,
+      "min": 47588,
+      "median": 47600,
+      "max": 145508
+    },
+    "listTokens": {
+      "n": 20,
+      "mean": 714352,
+      "sd": 2236,
+      "min": 704852,
+      "median": 714852,
+      "max": 714852
+    },
+    "buyTokens (full fill)": {
+      "n": 20,
+      "mean": 103052,
+      "sd": 2,
+      "min": 103042,
+      "median": 103052,
+      "max": 103052
+    },
+    "buyTokens (partial fill)": {
+      "n": 20,
+      "mean": 108684,
+      "sd": 0,
+      "min": 108684,
+      "median": 108684,
+      "max": 108684
+    },
+    "cancelListing": {
+      "n": 20,
+      "mean": 70564,
+      "sd": 0,
+      "min": 70564,
+      "median": 70564,
+      "max": 70564
+    },
+    "burn (retire + certificate NFT)": {
+      "n": 20,
+      "mean": 2439147,
+      "sd": 43776,
+      "min": 2429289,
+      "median": 2429420,
+      "max": 2625129
+    }
+  },
+  "workload": {
+    "orders": 200,
+    "sells": 108,
+    "buys": 92,
+    "buysFullyFilled": 54,
+    "buysPartiallyFilled": 10,
+    "buysUnfilled": 28,
+    "fillTransactions": 105,
+    "simulatedArrivalWindowSeconds": 2535,
+    "fillConfirmationMs": {
+      "n": 105,
+      "mean": 13826,
+      "sd": 7089,
+      "min": 10004,
+      "median": 12177,
+      "max": 72161
+    }
+  },
+  "anchorConfirmationMs": {
+    "n": 20,
+    "mean": 13549,
+    "sd": 3807,
+    "min": 11034,
+    "median": 12273,
+    "max": 24541
+  },
+  "rejectedAttempts": {
+    "attempts": {
+      "exhaustedListing": 3,
+      "reanchorSamePeriod": 3,
+      "burnBeyondBalance": 3,
+      "overfillListing": 3
+    },
+    "rejected": {
+      "exhaustedListing": 3,
+      "reanchorSamePeriod": 3,
+      "burnBeyondBalance": 3,
+      "overfillListing": 3
+    },
+    "details": [
+      {
+        "kind": "buy from exhausted listing 42",
+        "rejected": true,
+        "reason": "execution reverted: Listing not active"
+      },
+      {
+        "kind": "buy from exhausted listing 43",
+        "rejected": true,
+        "reason": "execution reverted: Listing not active"
+      },
+      {
+        "kind": "buy from exhausted listing 44",
+        "rejected": true,
+        "reason": "execution reverted: Listing not active"
+      },
+      {
+        "kind": "re-anchor bench-company-0",
+        "rejected": true,
+        "reason": "execution reverted: Period already anchored"
+      },
+      {
+        "kind": "re-anchor bench-company-1",
+        "rejected": true,
+        "reason": "execution reverted: Period already anchored"
+      },
+      {
+        "kind": "re-anchor bench-company-2",
+        "rejected": true,
+        "reason": "execution reverted: Period already anchored"
+      },
+      {
+        "kind": "burn balance+1 from 0x9458650Da5a6d755052ceA80617BDaD0E325e57F",
+        "rejected": true,
+        "reason": "execution reverted"
+      },
+      {
+        "kind": "burn balance+1 from 0x4c058A141cD529d6046a7aB51E3185963dBe7Cf8",
+        "rejected": true,
+        "reason": "execution reverted"
+      },
+      {
+        "kind": "burn balance+1 from 0x6F718c731d293C6e1D577B243a42c2Db9550ec5B",
+        "rejected": true,
+        "reason": "execution reverted"
+      },
+      {
+        "kind": "overfill listing 40",
+        "rejected": true,
+        "reason": "execution reverted: Invalid amount"
+      },
+      {
+        "kind": "overfill listing 41",
+        "rejected": true,
+        "reason": "execution reverted: Invalid amount"
+      },
+      {
+        "kind": "overfill listing 48",
+        "rejected": true,
+        "reason": "execution reverted: Invalid amount"
+      }
+    ]
+  },
+  "contracts": {
+    "DioxideToken": "0x491Aa2e13238f7c51BDa8971a22a979ed3201914",
+    "Marketplace": "0x2f1928510fa087Ce0E29957a0f07aFe94448D5a6",
+    "CarbonCertificateNFT": "0x80104Ab4076D62E63B3aC3333f106740A0ae143E",
+    "AuditRegistry": "0x2f4a16e3c4eBd25B046c95a9eCa1b5d77dc876Bc"
+  },
+  "deployer": "0x63C5B5f4e1203Bf2EAe3fD5FDF2Fa92ef5c2226c",
+  "deployerBalanceEth": {
+    "start": "0.834833313333341105",
+    "end": "1.074635765177384215"
+  },
+  "explorer": "https://sepolia.etherscan.io",
+  "transactionCount": 390,
+  "txLogFile": "tx-log-sepolia.csv"
+}
